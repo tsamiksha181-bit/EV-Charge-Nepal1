@@ -1,0 +1,138 @@
+
+.booking-history-page {
+  min-height: 100vh;
+  padding: 40px 20px;
+  background: #f0f7f3;
+}
+
+.booking-history-container {
+  max-width: 1000px;
+  margin: auto;
+}
+
+.booking-history-container h1 {
+  color: #18352a;
+  margin-top: 25px;
+}
+
+.booking-history-container > p {
+  color: #65766c;
+  margin-bottom: 25px;
+}
+
+.back-btn {
+  padding: 10px 18px;
+  background: #18352a;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.booking-filter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.booking-filter select {
+  padding: 10px;
+  border: 1px solid #b7cbbd;
+  border-radius: 7px;
+  background: white;
+}
+
+.booking-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.booking-card {
+  padding: 22px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+}
+
+.booking-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.booking-card-header h2 {
+  color: #18352a;
+  font-size: 19px;
+}
+
+.booking-card p {
+  margin: 10px 0;
+  color: #52645a;
+  overflow-wrap: anywhere;
+}
+
+.status {
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  text-transform: capitalize;
+  background: #e5f4e9;
+  color: #16834a;
+}
+
+.status.cancelled {
+  background: #fde8e8;
+  color: #b42318;
+}
+
+.status.completed {
+  background: #e7efff;
+  color: #2455a4;
+}
+
+.status.pending {
+  background: #fff3d6;
+  color: #986500;
+}
+
+.cancel-booking-btn {
+  width: 100%;
+  margin-top: 15px;
+  padding: 12px;
+  border: none;
+  border-radius: 7px;
+  background: #b42318;
+  color: white;
+  cursor: pointer;
+}
+
+.empty-bookings {
+  padding: 40px 20px;
+  text-align: center;
+  background: white;
+  border-radius: 12px;
+}
+
+@media (max-width: 600px) {
+  .booking-history-page {
+    padding: 25px 12px;
+  }
+
+  .booking-filter {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .booking-filter select {
+    width: 100%;
+  }
+
+  .booking-card-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

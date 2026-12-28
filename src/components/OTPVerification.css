@@ -1,0 +1,117 @@
+
+/* OTP VERIFICATION PAGE */
+
+.otp-page {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+  background: linear-gradient(135deg, #e8f5ed, #f7fbf8);
+}
+
+.otp-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 40px 32px;
+  background: #ffffff;
+  border: 1px solid #e3eee6;
+  border-radius: 22px;
+  box-shadow: 0 15px 45px rgba(24, 53, 42, 0.12);
+  text-align: center;
+}
+
+.otp-icon {
+  width: 70px;
+  height: 70px;
+  margin: 0 auto 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e5f5eb;
+  border-radius: 50%;
+  font-size: 32px;
+}
+
+.otp-card h2 {
+  color: #18352a;
+  font-size: 26px;
+  margin-bottom: 15px;
+}
+
+.otp-card p {
+  color: #718076;
+  font-size: 14px;
+  line-height: 1.7;
+  margin-bottom: 10px;
+}
+
+.otp-card strong {
+  display: block;
+  color: #16834a;
+  font-size: 15px;
+  margin-bottom: 25px;
+  overflow-wrap: anywhere;
+}
+
+.otp-card input {
+  width: 100%;
+  height: 55px;
+  padding: 12px;
+  border: 1px solid #dce7df;
+  border-radius: 10px;
+  outline: none;
+  text-align: center;
+  font-size: 22px;
+  letter-spacing: 8px;
+  margin-bottom: 20px;
+  background: #fbfdfb;
+}
+
+.otp-card input:focus {
+  border-color: #16834a;
+  box-shadow: 0 0 0 3px rgba(22, 131, 74, 0.1);
+}
+
+.otp-card > button {
+  width: 100%;
+  min-height: 50px;
+  border: none;
+  border-radius: 10px;
+  background: #16834a;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.otp-card > button:hover {
+  background: #105f35;
+}
+
+.otp-resend {
+  margin-top: 25px !important;
+}
+
+.otp-resend button {
+  display: inline-block;
+  margin-left: 5px;
+  border: none;
+  background: none;
+  color: #16834a;
+  font-weight: 700;
+}
+
+.otp-resend button:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  .otp-card {
+    padding: 30px 20px;
+  }
+
+  .otp-card h2 {
+    font-size: 23px;
+  }
+}
