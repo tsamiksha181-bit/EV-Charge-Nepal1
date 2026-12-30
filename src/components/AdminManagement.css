@@ -1,0 +1,274 @@
+.admin-management-page {
+  min-height: 100vh;
+  padding: 30px;
+  background: #f4f8f5;
+  color: #18352a;
+}
+
+.admin-management-header {
+  margin-bottom: 30px;
+}
+
+.admin-back-btn {
+  border: none;
+  background: transparent;
+  color: #258356;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 15px;
+}
+
+.admin-back-btn:hover {
+  color: #18352a;
+}
+
+.admin-management-header h1 {
+  font-size: 30px;
+  margin: 0 0 8px;
+}
+
+.admin-management-header p {
+  color: #718078;
+  margin: 0;
+}
+
+/* STAT CARDS */
+
+.admin-management-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.management-stat-card {
+  background: white;
+  border: 1px solid #e2ebe5;
+  border-radius: 14px;
+  padding: 22px;
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  box-shadow: 0 3px 12px rgba(24, 53, 42, 0.04);
+}
+
+.management-stat-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: #e8f5ed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 25px;
+}
+
+.management-stat-card h3 {
+  font-size: 14px;
+  color: #718078;
+  margin: 0 0 7px;
+}
+
+.management-stat-card strong {
+  display: block;
+  font-size: 26px;
+  color: #18352a;
+}
+
+.management-stat-card small {
+  display: block;
+  margin-top: 5px;
+  color: #89958e;
+}
+
+/* CONTENT */
+
+.management-content {
+  background: white;
+  border: 1px solid #e2ebe5;
+  border-radius: 15px;
+  padding: 25px;
+  box-shadow: 0 3px 12px rgba(24, 53, 42, 0.04);
+}
+
+.management-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.management-title-row h2 {
+  margin: 0 0 7px;
+  font-size: 21px;
+}
+
+.management-title-row p {
+  margin: 0;
+  color: #87938c;
+  font-size: 14px;
+}
+
+.management-count {
+  background: #e8f5ed;
+  color: #258356;
+  padding: 9px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* SEARCH */
+
+.management-search {
+  width: 100%;
+  max-width: 400px;
+  padding: 12px 15px;
+  border: 1px solid #dce7df;
+  border-radius: 9px;
+  outline: none;
+  font-size: 14px;
+  margin-bottom: 20px;
+  box-sizing: border-box;
+}
+
+.management-search:focus {
+  border-color: #258356;
+  box-shadow: 0 0 0 3px rgba(37, 131, 86, 0.1);
+}
+
+/* TABLE */
+
+.management-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.management-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 650px;
+}
+
+.management-table th {
+  background: #f1f7f3;
+  color: #52675b;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  padding: 15px;
+  white-space: nowrap;
+}
+
+.management-table td {
+  padding: 15px;
+  border-bottom: 1px solid #edf1ee;
+  color: #526158;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.management-table tbody tr:hover {
+  background: #f9fcfa;
+}
+
+.management-table td strong {
+  color: #18352a;
+}
+
+.management-empty {
+  text-align: center;
+  padding: 35px !important;
+  color: #89958e !important;
+}
+
+/* STATUS */
+
+.management-status {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: capitalize;
+  background: #edf1ee;
+  color: #526158;
+}
+
+.management-status.active,
+.management-status.confirmed,
+.management-status.paid,
+.management-status.completed {
+  background: #e4f5e9;
+  color: #21834c;
+}
+
+.management-status.inactive,
+.management-status.cancelled,
+.management-status.refunded,
+.management-status.rejected {
+  background: #fdeaea;
+  color: #c04444;
+}
+
+.management-status.pending,
+.management-status.unpaid {
+  background: #fff3d9;
+  color: #a56c0b;
+}
+
+/* USER INFO */
+
+.management-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 20px;
+  margin-bottom: 20px;
+  background: #f1f7f3;
+  border: 1px solid #e0eee4;
+  border-radius: 12px;
+}
+
+.management-info > span {
+  font-size: 25px;
+}
+
+.management-info h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.management-info p {
+  margin: 0;
+  color: #718078;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+  .admin-management-page {
+    padding: 18px;
+  }
+
+  .admin-management-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .management-content {
+    padding: 17px;
+  }
+
+  .management-title-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-management-header h1 {
+    font-size: 24px;
+  }
+}

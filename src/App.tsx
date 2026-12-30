@@ -1,7 +1,6 @@
 
 import {
   useEffect,
-  useMemo,
   useRef,
   useState,
   type FormEvent,
@@ -22,6 +21,7 @@ import BookingHistory from "./components/BookingHistory";
 import StationManagement from "./components/StationManagement";
 import SlotManagement from "./components/SlotManagement";
 import OTPVerification from "./components/OTPVerification";
+import AdminManagement from "./components/AdminManagement";
 
 import type {
   User,
@@ -29,37 +29,6 @@ import type {
   Booking,
   PaymentMethod,
 } from "./types";
-
-// Password show / hide icon
-function PasswordIcon({ visible }: { visible: boolean }) {
-  return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {visible ? (
-        <>
-          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
-          <circle cx="12" cy="12" r="3" />
-        </>
-      ) : (
-        <>
-          <path d="m3 3 18 18" />
-          <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" />
-          <path d="M9.9 5.2A10.5 10.5 0 0 1 12 5c6.5 0 10 7 10 7a13.5 13.5 0 0 1-3 3.8" />
-          <path d="M6.2 6.2A15.5 15.5 0 0 0 2 12s3.5 7 10 7a10.5 10.5 0 0 0 4-.8" />
-        </>
-      )}
-    </svg>
-  );
-}
 
 const API_URL = "http://localhost:5000/api/auth";
 
@@ -73,11 +42,11 @@ type Page =
   | "booking-history"
   | "station-management"
   | "slot-management"
-  | "feature";
+  | "feature"
+  | "admin-management";
 
 type AuthMode = "login" | "register";
 
-// Sample charging stations
 const initialStations: Station[] = [
   {
     id: 1,
@@ -207,12 +176,13 @@ const initialStations: Station[] = [
   },
 ];
 
+const getProfileStorageKey = (userId: number) =>
+  `ev-profile-${userId}`;
+
 function App() {
-  // Navigation
   const [page, setPage] = useState<Page>("home");
   const [authMode, setAuthMode] = useState<AuthMode>("login");
 
-  // Main data
   const [user, setUser] = useState<User | null>(null);
 
   const [stations, setStations] =
@@ -225,7 +195,6 @@ function App() {
 
   const verifyingBookings = useRef(new Set<number>());
 
-  // Authentication fields
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [address, setAddress] = useState("");
@@ -235,31 +204,109 @@ function App() {
   const [registerRole, setRegisterRole] =
     useState<"customer" | "owner">("customer");
 
-  // Password visibility
+  const [otpEmail, setOtpEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] =
     useState(false);
 
-  // OTP
-  const [otpEmail, setOtpEmail] = useState("");
-
-  // Messages and loading
-  const [message, setMessage] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  // Feature page
   const [featureTitle, setFeatureTitle] = useState("");
 
-  // Normalize backend user
-  const normalizeUser = (raw: any): User => ({
-    id: Number(raw.id ?? raw._id),
-    name: raw.name,
-    email: raw.email,
-    role: raw.role,
-    address: raw.address,
-  });
+  const [adminSection, setAdminSection] = useState<
+    "users" | "stations" | "reservations"
+  >("stations");
 
-  // Restore session
+  // Restore locally saved profile information.
+  const normalizeUser = (raw: any): User => {
+    const id = Number(raw.id ?? raw._id);
+
+    let savedProfile: Partial<User> = {};
+
+    try {
+      const stored = localStorage.getItem(
+        getProfileStorageKey(id)
+      );
+
+      if (stored) {
+        savedProfile = JSON.parse(stored);
+      }
+    } catch (error) {
+      console.error("Could not read saved profile:", error);
+    }
+
+    return {
+      id,
+      name: savedProfile.name ?? raw.name ?? "",
+      email: savedProfile.email ?? raw.email ?? "",
+      role: raw.role,
+      address: savedProfile.address ?? raw.address ?? "",
+      phone: savedProfile.phone ?? raw.phone ?? "",
+      profilePhoto:
+        savedProfile.profilePhoto ?? raw.profilePhoto ?? "",
+    };
+  };
+
+  // Update user profile.
+  const handleUpdateProfile = (updatedUser: User) => {
+    if (!user || Number(updatedUser.id) !== Number(user.id)) {
+      alert("You cannot update another user's profile.");
+      return;
+    }
+
+    if (updatedUser.role !== user.role) {
+      alert("You cannot change your account role.");
+      return;
+    }
+
+    if (!updatedUser.name.trim()) {
+      alert("Name cannot be empty.");
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(updatedUser.email.trim())) {
+      alert("Please enter a valid email address.");
+      return;
+    }
+
+    const profileData = {
+      name: updatedUser.name.trim(),
+      email: updatedUser.email.trim(),
+      address: updatedUser.address?.trim() ?? "",
+      phone: updatedUser.phone?.trim() ?? "",
+      profilePhoto: updatedUser.profilePhoto ?? "",
+    };
+
+    try {
+      localStorage.setItem(
+        getProfileStorageKey(user.id),
+        JSON.stringify(profileData)
+      );
+
+      setUser((previous) => {
+        if (!previous) return previous;
+
+        return {
+          ...previous,
+          ...profileData,
+          id: previous.id,
+          role: previous.role,
+        };
+      });
+
+      alert("Profile updated successfully!");
+    } catch (error) {
+      console.error("Profile save error:", error);
+      alert(
+        "Could not save profile. Please choose a smaller photo."
+      );
+    }
+  };
+
+  // Restore login session.
   useEffect(() => {
     const restoreSession = async () => {
       try {
@@ -284,7 +331,7 @@ function App() {
     restoreSession();
   }, []);
 
-  // Login and registration
+  // Login and registration.
   const handleAuthSubmit = async (
     event: FormEvent<HTMLFormElement>
   ) => {
@@ -355,8 +402,6 @@ function App() {
         setOtpEmail(email.trim());
         setPassword("");
         setConfirmPassword("");
-        setShowPassword(false);
-        setShowConfirmPassword(false);
         setPage("otp");
         return;
       }
@@ -385,7 +430,7 @@ function App() {
     }
   };
 
-  // Verify OTP
+  // OTP verification.
   const handleVerifyOTP = async (otp: string) => {
     if (!/^\d{4}$/.test(otp)) {
       alert("Please enter a valid 4-digit OTP.");
@@ -393,7 +438,6 @@ function App() {
     }
 
     setLoading(true);
-    setMessage("");
 
     try {
       const response = await fetch(
@@ -440,7 +484,7 @@ function App() {
     }
   };
 
-  // Logout
+  // Logout.
   const handleLogout = async () => {
     try {
       await fetch(`${API_URL}/logout`, {
@@ -459,7 +503,6 @@ function App() {
     setMessage("");
   };
 
-  // Open login
   const openLogin = () => {
     setAuthMode("login");
     setMessage("");
@@ -468,7 +511,6 @@ function App() {
     setPage("auth");
   };
 
-  // Open registration
   const openRegister = () => {
     setAuthMode("register");
     setMessage("");
@@ -477,7 +519,7 @@ function App() {
     setPage("auth");
   };
 
-  // Scroll to stations
+  // Go to charging stations on homepage.
   const goToStations = () => {
     setPage("home");
 
@@ -488,7 +530,7 @@ function App() {
     }, 150);
   };
 
-  // Reservation
+  // Open reservation page.
   const openReservation = () => {
     if (!user) {
       setMessage(
@@ -507,7 +549,7 @@ function App() {
     setPage("reserve");
   };
 
-  // Booking created
+  // Create booking.
   const handleBookingCreated = (booking: Booking) => {
     const totalAmount = Number(booking.totalAmount);
 
@@ -538,7 +580,7 @@ function App() {
     setPage("payment");
   };
 
-  // Payment selection
+  // Payment completion.
   const handlePaymentComplete = (
     bookingId: number,
     method: PaymentMethod
@@ -594,7 +636,7 @@ function App() {
     );
   };
 
-  // Verify cash payment
+  // Owner verifies cash payment.
   const handleVerifyCashPayment = (bookingId: number) => {
     if (!user || user.role !== "owner") {
       alert("Only the station owner can verify this payment.");
@@ -679,7 +721,7 @@ function App() {
     alert("Cash payment verified successfully!");
   };
 
-  // Cancel booking
+  // Cancel booking.
   const handleCancelBooking = (bookingId: number) => {
     const booking = bookings.find(
       (item) => Number(item.id) === Number(bookingId)
@@ -718,27 +760,24 @@ function App() {
     );
 
     alert(
-      "Booking cancelled. Actual refunds and slot restoration require backend processing."
+      "Booking cancelled. Refund processing requires backend support."
     );
   };
 
-  // Save station changes
   const handleSaveStations = (updatedStations: Station[]) => {
     setStations(updatedStations);
   };
 
-  // Save slot changes
   const handleSaveSlots = (updatedStations: Station[]) => {
     setStations(updatedStations);
   };
 
-  // Feature navigation
   const openFeature = (title: string) => {
     setFeatureTitle(title);
     setPage("feature");
   };
 
-  // Dashboard by role
+  // Render dashboard based on account role.
   const renderDashboard = () => {
     if (!user) return null;
 
@@ -746,6 +785,7 @@ function App() {
       return (
         <CustomerDashboard
           user={user}
+          onUpdateProfile={handleUpdateProfile}
           onLogout={handleLogout}
           onFindStations={goToStations}
           onReserve={openReservation}
@@ -760,6 +800,7 @@ function App() {
       return (
         <OwnerDashboard
           user={user}
+          onUpdateProfile={handleUpdateProfile}
           bookings={bookings}
           stations={stations}
           onLogout={handleLogout}
@@ -777,222 +818,373 @@ function App() {
       );
     }
 
-    return (
-      <AdminDashboard
-        user={user}
-        onLogout={handleLogout}
-        onManageUsers={() =>
-          openFeature("Manage Users")
-        }
-        onManageStations={() =>
-          openFeature("Manage Stations")
-        }
-        onViewReservations={() =>
-          openFeature("All Reservations")
-        }
-      />
-    );
+    if (user.role === "admin") {
+      return (
+        <AdminDashboard
+          user={user}
+          onUpdateProfile={handleUpdateProfile}
+          onLogout={handleLogout}
+          onManageUsers={() => {
+            setAdminSection("users");
+            setPage("admin-management");
+          }}
+          onManageStations={() => {
+            setAdminSection("stations");
+            setPage("admin-management");
+          }}
+          onViewReservations={() => {
+            setAdminSection("reservations");
+            setPage("admin-management");
+          }}
+        />
+      );
+    }
+
+    return null;
   };
 
-  // Authentication page
+  // Login and registration screen.
   const renderAuth = () => (
     <motion.div
-      className="auth-page"
+      className="auth-screen"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.4 }}
     >
-      <motion.div
-        className="auth-card"
-        initial={{ opacity: 0, y: 30, scale: 0.97 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.5 }}
-      >
-        <h2>EV Charge Nepal</h2>
-
-        <div className="auth-tabs">
-          <button
-            type="button"
-            className={authMode === "login" ? "active" : ""}
-            onClick={() => {
-              setAuthMode("login");
-              setMessage("");
-              setShowPassword(false);
-              setShowConfirmPassword(false);
-            }}
-          >
-            Login
-          </button>
-
-          <button
-            type="button"
-            className={authMode === "register" ? "active" : ""}
-            onClick={() => {
-              setAuthMode("register");
-              setMessage("");
-              setShowPassword(false);
-              setShowConfirmPassword(false);
-            }}
-          >
-            Register
-          </button>
-        </div>
-
-        <h3>
-          {authMode === "login"
-            ? "Welcome Back"
-            : "Create Account"}
-        </h3>
-
-        <form onSubmit={handleAuthSubmit}>
-          {authMode === "register" && (
-            <>
-              <input
-                type="text"
-                placeholder="Full Name"
-                value={name}
-                onChange={(event) =>
-                  setName(event.target.value)
-                }
-                minLength={2}
-                maxLength={50}
-                required
-              />
-
-              <label htmlFor="register-role">
-                Register as
-              </label>
-
-              <select
-                id="register-role"
-                value={registerRole}
-                onChange={(event) =>
-                  setRegisterRole(
-                    event.target.value as "customer" | "owner"
-                  )
-                }
-              >
-                <option value="customer">Customer</option>
-                <option value="owner">Station Owner</option>
-              </select>
-
-              <input
-                type="text"
-                placeholder="Address"
-                value={address}
-                onChange={(event) =>
-                  setAddress(event.target.value)
-                }
-                required
-              />
-            </>
-          )}
-
-          <input
-            type="email"
-            placeholder="Email Address"
-            value={email}
-            onChange={(event) =>
-              setEmail(event.target.value)
-            }
-            required
-          />
-
-          <div className="password-wrapper">
-            <input
-              type={showPassword ? "text" : "password"}
-              placeholder="Password"
-              value={password}
-              onChange={(event) =>
-                setPassword(event.target.value)
-              }
-              required
-            />
-
-            <button
-              type="button"
-              className="password-toggle"
-              aria-label={
-                showPassword ? "Hide password" : "Show password"
-              }
-              onClick={() =>
-                setShowPassword((previous) => !previous)
-              }
-            >
-              <PasswordIcon visible={showPassword} />
-            </button>
+      <div className="auth-layout">
+        <motion.div
+          className="auth-showcase"
+          initial={{ opacity: 0, x: -30 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.5 }}
+        >
+          <div className="auth-showcase-brand">
+            <div className="auth-logo">EV</div>
+            <span>EV CHARGE NEPAL</span>
           </div>
 
-          {authMode === "register" && (
-            <div className="password-wrapper">
-              <input
-                type={
-                  showConfirmPassword ? "text" : "password"
-                }
-                placeholder="Confirm Password"
-                value={confirmPassword}
-                onChange={(event) =>
-                  setConfirmPassword(event.target.value)
-                }
-                required
-              />
+          <div className="auth-showcase-content">
+            <span className="auth-eyebrow">
+              SMART EV CHARGING NETWORK
+            </span>
+
+            <h1>
+              Power Your Journey
+              <br />
+              <span>Electrically.</span>
+            </h1>
+
+            <p>
+              Find nearby EV charging stations, check
+              available slots and reserve your charging
+              experience anywhere in Nepal.
+            </p>
+
+            <div className="auth-benefits">
+              <div>
+                <span className="auth-benefit-icon">01</span>
+                <div>
+                  <strong>Find Charging Stations</strong>
+                  <small>
+                    Discover charging locations across Nepal.
+                  </small>
+                </div>
+              </div>
+
+              <div>
+                <span className="auth-benefit-icon">02</span>
+                <div>
+                  <strong>Reserve Your Slot</strong>
+                  <small>
+                    Plan your charging before arrival.
+                  </small>
+                </div>
+              </div>
+
+              <div>
+                <span className="auth-benefit-icon">03</span>
+                <div>
+                  <strong>Easy Management</strong>
+                  <small>
+                    Manage bookings and charging stations.
+                  </small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="auth-showcase-footer">
+            <span>Driving Nepal Towards a Greener Future.</span>
+            <span>© EV Charge Nepal</span>
+          </div>
+        </motion.div>
+
+        <div className="auth-form-panel">
+          <motion.div
+            className="auth-form-container"
+            initial={{ opacity: 0, y: 25 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <button
+              type="button"
+              className="auth-back-home"
+              onClick={() => {
+                setMessage("");
+                setPage("home");
+              }}
+            >
+              ← Back to Home
+            </button>
+
+            <div className="auth-mobile-brand">
+              <div className="auth-logo">EV</div>
+              <span>EV CHARGE NEPAL</span>
+            </div>
+
+            <div className="auth-heading">
+              <span className="auth-eyebrow">
+                {authMode === "login"
+                  ? "WELCOME BACK"
+                  : "JOIN OUR NETWORK"}
+              </span>
+
+              <h2>
+                {authMode === "login"
+                  ? "Welcome Back"
+                  : "Create Account"}
+              </h2>
+
+              <p>
+                {authMode === "login"
+                  ? "Sign in to continue your EV charging journey."
+                  : "Create your account to get started."}
+              </p>
+            </div>
+
+            <div className="auth-tabs">
+              <button
+                type="button"
+                className={authMode === "login" ? "active" : ""}
+                onClick={() => {
+                  setAuthMode("login");
+                  setMessage("");
+                }}
+              >
+                Login
+              </button>
 
               <button
                 type="button"
-                className="password-toggle"
-                aria-label={
-                  showConfirmPassword
-                    ? "Hide confirm password"
-                    : "Show confirm password"
-                }
-                onClick={() =>
-                  setShowConfirmPassword(
-                    (previous) => !previous
-                  )
-                }
+                className={authMode === "register" ? "active" : ""}
+                onClick={() => {
+                  setAuthMode("register");
+                  setMessage("");
+                }}
               >
-                <PasswordIcon visible={showConfirmPassword} />
+                Register
               </button>
             </div>
-          )}
 
-          {message && (
-            <p className="auth-message">{message}</p>
-          )}
+            <form
+              className="auth-form"
+              onSubmit={handleAuthSubmit}
+            >
+              {authMode === "register" && (
+                <>
+                  <div className="auth-field">
+                    <label htmlFor="auth-name">Full Name</label>
+                    <input
+                      id="auth-name"
+                      type="text"
+                      placeholder="Enter your full name"
+                      value={name}
+                      onChange={(event) =>
+                        setName(event.target.value)
+                      }
+                      minLength={2}
+                      maxLength={50}
+                      autoComplete="name"
+                      required
+                    />
+                  </div>
 
-          <button type="submit" disabled={loading}>
-            {loading
-              ? "Please wait..."
-              : authMode === "login"
-                ? "Login"
-                : "Create Account"}
-          </button>
-        </form>
+                  <div className="auth-field">
+                    <label htmlFor="register-role">
+                      Register As
+                    </label>
+                    <select
+                      id="register-role"
+                      value={registerRole}
+                      onChange={(event) =>
+                        setRegisterRole(
+                          event.target.value as "customer" | "owner"
+                        )
+                      }
+                    >
+                      <option value="customer">Customer</option>
+                      <option value="owner">Station Owner</option>
+                    </select>
+                  </div>
 
-        <button
-          type="button"
-          className="back-home-button"
-          onClick={() => {
-            setMessage("");
-            setPage("home");
-          }}
-        >
-          Back to Home
-        </button>
-      </motion.div>
+                  <div className="auth-field">
+                    <label htmlFor="auth-address">Address</label>
+                    <input
+                      id="auth-address"
+                      type="text"
+                      placeholder="Enter your address"
+                      value={address}
+                      onChange={(event) =>
+                        setAddress(event.target.value)
+                      }
+                      autoComplete="street-address"
+                      required
+                    />
+                  </div>
+                </>
+              )}
+
+              <div className="auth-field">
+                <label htmlFor="auth-email">Email Address</label>
+                <input
+                  id="auth-email"
+                  type="email"
+                  placeholder="Enter your email"
+                  value={email}
+                  onChange={(event) =>
+                    setEmail(event.target.value)
+                  }
+                  autoComplete="email"
+                  required
+                />
+              </div>
+
+              <div className="auth-field">
+                <label htmlFor="auth-password">Password</label>
+
+                <div className="auth-password-box">
+                  <input
+                    id="auth-password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(event) =>
+                      setPassword(event.target.value)
+                    }
+                    autoComplete={
+                      authMode === "login"
+                        ? "current-password"
+                        : "new-password"
+                    }
+                    required
+                  />
+
+                  <button
+                    type="button"
+                    className="auth-password-toggle"
+                    onClick={() =>
+                      setShowPassword((previous) => !previous)
+                    }
+                  >
+                    {showPassword ? "Hide" : "Show"}
+                  </button>
+                </div>
+              </div>
+
+              {authMode === "register" && (
+                <div className="auth-field">
+                  <label htmlFor="auth-confirm-password">
+                    Confirm Password
+                  </label>
+
+                  <div className="auth-password-box">
+                    <input
+                      id="auth-confirm-password"
+                      type={
+                        showConfirmPassword ? "text" : "password"
+                      }
+                      placeholder="Confirm your password"
+                      value={confirmPassword}
+                      onChange={(event) =>
+                        setConfirmPassword(event.target.value)
+                      }
+                      autoComplete="new-password"
+                      required
+                    />
+
+                    <button
+                      type="button"
+                      className="auth-password-toggle"
+                      onClick={() =>
+                        setShowConfirmPassword(
+                          (previous) => !previous
+                        )
+                      }
+                    >
+                      {showConfirmPassword ? "Hide" : "Show"}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {message && (
+                <p className="auth-message" role="alert">
+                  {message}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                className="auth-submit"
+                disabled={loading}
+              >
+                {loading
+                  ? "Please wait..."
+                  : authMode === "login"
+                    ? "Sign In"
+                    : "Create Account"}
+
+                {!loading && <span>→</span>}
+              </button>
+            </form>
+
+            <div className="auth-security">
+              <span>🔒</span>
+              Your account information is protected.
+            </div>
+
+            <p className="auth-switch">
+              {authMode === "login"
+                ? "Don't have an account?"
+                : "Already have an account?"}
+
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode(
+                    authMode === "login" ? "register" : "login"
+                  );
+                  setMessage("");
+                }}
+              >
+                {authMode === "login"
+                  ? "Create Account"
+                  : "Sign In"}
+              </button>
+            </p>
+          </motion.div>
+        </div>
+      </div>
     </motion.div>
   );
 
-  // Find station for payment
   const paymentStation = selectedBooking
     ? stations.find(
         (station) =>
-          Number(station.id) ===
-          Number(selectedBooking.stationId)
+          Number(station.id) === Number(selectedBooking.stationId)
       )
     : undefined;
 
-  // Main application
   return (
     <div className="app">
       <AnimatePresence mode="wait">
@@ -1021,7 +1213,7 @@ function App() {
               onVerify={handleVerifyOTP}
               onResend={() =>
                 alert(
-                  "Resend OTP is not available because the backend does not currently have a resend OTP route."
+                  "Resend OTP requires a resend OTP backend route."
                 )
               }
             />
@@ -1044,9 +1236,7 @@ function App() {
               <Payment
                 booking={selectedBooking}
                 station={paymentStation}
-                onBack={() =>
-                  setPage("booking-history")
-                }
+                onBack={() => setPage("booking-history")}
                 onPaymentComplete={handlePaymentComplete}
               />
             )}
@@ -1096,6 +1286,16 @@ function App() {
               onSaveSlots={handleSaveSlots}
             />
           )}
+
+          {page === "admin-management" &&
+            user?.role === "admin" && (
+              <AdminManagement
+                stations={stations}
+                bookings={bookings}
+                section={adminSection}
+                onBack={() => setPage("dashboard")}
+              />
+            )}
 
           {page === "feature" && (
             <div className="feature-page">

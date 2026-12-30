@@ -7,12 +7,19 @@ export interface User {
   email: string;
   role: UserRole;
   address?: string;
+  phone?: string;
+  profilePhoto?: string;
 }
 
+// Charging category
 export type ChargingType =
   | "Fast Charging"
   | "Normal Charging";
 
+// Backward compatibility for existing files
+export type ChargingSpeed = ChargingType;
+
+// Connector types
 export type ChargerType =
   | "AC Type 2"
   | "CCS2"
@@ -80,18 +87,15 @@ export interface Booking {
 
   totalAmount: number;
 
-  // Payment breakdown
   advanceAmount?: number;
   remainingAmount?: number;
 
   paymentMethod?: PaymentMethod;
   paymentStatus: PaymentStatus;
 
-  // Refund information
   refundAmount?: number;
   refundStatus?: RefundStatus;
 
-  // Booking information
   status: BookingStatus;
 
   createdAt?: string;

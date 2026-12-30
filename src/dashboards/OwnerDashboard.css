@@ -1,0 +1,528 @@
+
+.owner-dashboard {
+  min-height: 100vh;
+  display: flex;
+  background: #f4f8f5;
+  color: #18352a;
+  font-family: Arial, sans-serif;
+}
+
+.owner-sidebar {
+  width: 245px;
+  min-height: 100vh;
+  background: #153b29;
+  color: white;
+  padding: 28px 18px;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.owner-brand {
+  font-size: 19px;
+  font-weight: 800;
+  padding: 0 10px 35px;
+}
+
+.owner-brand span {
+  color: #8ce2a8;
+}
+
+.owner-menu-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #9ab9a5;
+  padding: 0 12px;
+  margin-bottom: 15px;
+}
+
+.owner-menu {
+  display: grid;
+  gap: 9px;
+}
+
+.owner-menu button {
+  border: none;
+  padding: 14px 13px;
+  border-radius: 8px;
+  background: transparent;
+  color: #d4e5d9;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.owner-menu button:hover,
+.owner-menu button.active {
+  background: #286345;
+  color: white;
+}
+
+.owner-sidebar-footer {
+  margin-top: auto;
+  border-top: 1px solid rgba(255,255,255,0.15);
+  padding-top: 20px;
+}
+
+.owner-sidebar-footer p {
+  color: #a9c4b2;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.owner-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.owner-topbar {
+  min-height: 75px;
+  padding: 15px 35px;
+  background: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e7eee9;
+}
+
+.owner-topbar h2 {
+  font-size: 19px;
+}
+
+.owner-topbar p {
+  color: #89968d;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.owner-top-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.owner-top-user img,
+.owner-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.owner-avatar {
+  background: #e1f3e7;
+  color: #237447;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+
+.owner-top-user strong {
+  font-size: 13px;
+}
+
+.owner-top-user button {
+  border: 1px solid #dce9df;
+  background: white;
+  color: #b74747;
+  padding: 9px 14px;
+  border-radius: 7px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.owner-content {
+  padding: 35px;
+  max-width: 1500px;
+  margin: auto;
+}
+
+.owner-welcome {
+  background: linear-gradient(120deg, #1c603d, #329b61);
+  padding: 35px;
+  border-radius: 15px;
+  color: white;
+  margin-bottom: 30px;
+}
+
+.owner-welcome span {
+  color: #c5f0d2;
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+
+.owner-welcome h1 {
+  font-size: 30px;
+  margin: 12px 0;
+}
+
+.owner-welcome p {
+  color: #e1f4e7;
+  font-size: 14px;
+  line-height: 1.7;
+  max-width: 700px;
+}
+
+.owner-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin: 28px 0 18px;
+}
+
+.owner-section-heading h2 {
+  font-size: 19px;
+}
+
+.owner-section-heading p {
+  color: #89968d;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.owner-section-heading > button {
+  background: #e8f5ed;
+  color: #26774b;
+  border: none;
+  padding: 10px 14px;
+  border-radius: 7px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.owner-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 30px;
+}
+
+.owner-stat-card {
+  background: white;
+  border: 1px solid #e6eee8;
+  padding: 22px;
+  border-radius: 12px;
+}
+
+.owner-stat-icon {
+  width: 40px;
+  height: 40px;
+  background: #e8f5ed;
+  color: #299b62;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  font-size: 19px;
+  margin-bottom: 15px;
+}
+
+.owner-stat-card strong {
+  display: block;
+  font-size: 25px;
+  margin-bottom: 6px;
+}
+
+.owner-stat-card p {
+  color: #87958c;
+  font-size: 12px;
+}
+
+.owner-action-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.owner-action-card {
+  background: white;
+  padding: 25px;
+  border: 1px solid #e6eee8;
+  border-radius: 12px;
+  transition: 0.25s;
+}
+
+.owner-action-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(20, 60, 38, 0.08);
+}
+
+.owner-action-icon {
+  font-size: 28px;
+  margin-bottom: 16px;
+}
+
+.owner-action-card h3 {
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+
+.owner-action-card p {
+  font-size: 12px;
+  line-height: 1.8;
+  color: #7b8980;
+  min-height: 45px;
+}
+
+.owner-action-card button {
+  margin-top: 20px;
+  width: 100%;
+  border: none;
+  background: #258653;
+  color: white;
+  padding: 12px;
+  border-radius: 7px;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.owner-action-card button:hover {
+  background: #174f32;
+}
+
+.owner-panel,
+.owner-profile-panel {
+  margin-top: 30px;
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  border: 1px solid #e6eee8;
+}
+
+.owner-pending-badge {
+  background: #fff4dc;
+  color: #9b6a13;
+  padding: 8px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.owner-empty {
+  padding: 35px 15px;
+  text-align: center;
+  background: #f8fbf9;
+  border-radius: 10px;
+}
+
+.owner-empty > div {
+  font-size: 30px;
+  color: #299b62;
+}
+
+.owner-empty h3 {
+  margin: 12px 0 8px;
+}
+
+.owner-empty p {
+  font-size: 13px;
+  color: #7b8980;
+  line-height: 1.7;
+}
+
+.owner-empty button {
+  margin-top: 15px;
+  background: #258653;
+  color: white;
+  padding: 11px 18px;
+  border: none;
+  border-radius: 7px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.owner-payment-list {
+  display: grid;
+  gap: 15px;
+}
+
+.owner-payment-item {
+  border: 1px solid #e6eee8;
+  border-radius: 10px;
+  padding: 20px;
+  background: #fbfdfb;
+}
+
+.owner-payment-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.owner-payment-heading h3 {
+  font-size: 16px;
+}
+
+.owner-payment-heading span {
+  color: #a36c14;
+  background: #fff4dc;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.owner-payment-details {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.owner-payment-details p {
+  font-size: 12px;
+  color: #718077;
+}
+
+.owner-payment-details strong {
+  color: #304c3b;
+}
+
+.owner-payment-item > button {
+  margin-top: 20px;
+  background: #258653;
+  color: white;
+  padding: 11px 18px;
+  border: none;
+  border-radius: 7px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.owner-station-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.owner-station-card {
+  border: 1px solid #e6eee8;
+  border-radius: 10px;
+  padding: 20px;
+  background: #fbfdfb;
+}
+
+.owner-station-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  background: #e8f5ed;
+  color: #299b62;
+  border-radius: 9px;
+  margin-bottom: 14px;
+}
+
+.owner-station-card h3 {
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+.owner-station-card p {
+  color: #7b8980;
+  font-size: 11px;
+  margin-bottom: 12px;
+}
+
+.owner-station-card span {
+  color: #258653;
+  background: #e8f5ed;
+  padding: 6px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.owner-profile-panel h2 {
+  font-size: 19px;
+  margin-bottom: 20px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1050px) {
+  .owner-sidebar {
+    width: 200px;
+  }
+
+  .owner-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .owner-action-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 650px) {
+  .owner-dashboard {
+    display: block;
+  }
+
+  .owner-sidebar {
+    width: 100%;
+    min-height: auto;
+    padding: 15px;
+  }
+
+  .owner-brand {
+    padding: 5px 5px 15px;
+  }
+
+  .owner-menu-label,
+  .owner-sidebar-footer {
+    display: none;
+  }
+
+  .owner-menu {
+    display: flex;
+    overflow-x: auto;
+    gap: 7px;
+  }
+
+  .owner-menu button {
+    white-space: nowrap;
+    padding: 11px;
+    font-size: 11px;
+  }
+
+  .owner-topbar {
+    padding: 15px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .owner-content {
+    padding: 18px;
+  }
+
+  .owner-welcome {
+    padding: 25px 20px;
+  }
+
+  .owner-welcome h1 {
+    font-size: 24px;
+  }
+
+  .owner-stats,
+  .owner-action-grid,
+  .owner-station-grid,
+  .owner-payment-details {
+    grid-template-columns: 1fr;
+  }
+
+  .owner-panel,
+  .owner-profile-panel {
+    padding: 17px;
+  }
+
+  .owner-payment-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
